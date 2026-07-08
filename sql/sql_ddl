@@ -1,0 +1,78 @@
+CREATE TABLE IF NOT EXISTS Employee_Dim (
+    Employee_ID   VARCHAR(10)  PRIMARY KEY,
+    Employee_Name VARCHAR(50),
+    Department    VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS Attendance_Fact (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    Employee_ID   VARCHAR(10),
+    Attendance_Date DATE,
+    Check_In      TIME,
+    Check_Out     TIME,
+    Working_Hours DECIMAL(5,2)
+);
+
+SELECT COUNT(*) AS Total_Employees
+FROM Employee_Dim;
+
+SELECT ROUND(AVG(Working_Hours), 2) AS Avg_Working_Hours
+FROM Attendance_Fact;
+
+SELECT
+    Department,
+    COUNT(*) AS Employee_Count
+FROM Employee_Dim
+GROUP BY Department
+ORDER BY Employee_Count DESC;
+
+
+SELECT
+    e.Employee_Name,
+    e.Department,
+    a.Attendance_Date,
+    a.Working_Hours
+FROM Attendance_Fact a
+JOIN Employee_Dim e ON a.Employee_ID = e.Employee_ID
+WHERE a.Working_Hours > 8
+ORDER BY a.Working_Hours DESC;
+
+
+
+SELECT
+    e.Employee_Name,
+    e.Department,
+    a.Attendance_Date,
+    a.Working_Hours
+FROM Attendance_Fact a
+JOIN Employee_Dim e ON a.Employee_ID = e.Employee_ID
+WHERE a.Working_Hours < 8
+ORDER BY a.Working_Hours ASC;
+
+
+
+SELECT
+    ROUND(
+        COUNT(DISTINCT a.Employee_ID) * 100.0 /
+        (SELECT COUNT(*) FROM Employee_Dim), 2
+    ) AS Attendance_Percentage
+FROM Attendance_Fact a;
+
+SELECT
+    e.Department,
+    ROUND(AVG(a.Working_Hours), 2) AS Avg_Hours
+FROM Attendance_Fact a
+JOIN Employee_Dim e ON a.Employee_ID = e.Employee_ID
+GROUP BY e.Department
+ORDER BY Avg_Hours DESC;
+
+SELECT
+    e.Employee_Name,
+    e.Department,
+    a.Working_Hours
+FROM Attendance_Fact a
+JOIN Employee_Dim e ON a.Employee_ID = e.Employee_ID
+ORDER BY a.Working_Hours DESC
+LIMIT 10;
+
+
